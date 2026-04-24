@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roblox Account Creator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1976d2, #004ba0);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 16px;
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #ff4d4d;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            background: #e63939;
+            transform: translateY(-2px);
+        }
+        
+        .download-btn {
+            background: #4caf50;
+        }
+        
+        .download-btn:hover {
+            background: #388e3c;
+        }
+        
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .account-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: #4caf50;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transform: translateY(-100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .progress-container {
+            margin: 20px 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            overflow: hidden;
+            height: 20px;
+            display: none;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: #4caf50;
+            width: 0;
+            transition: width 0.3s ease;
+        }
+        
+        .captcha-container {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Roblox Account Creator</h1>
+        
+        <div class="input-group">
+            <label for="usernamePrefix">Username Prefix</label>
+            <input type="text" id="usernamePrefix" placeholder="Enter username prefix">
+        </div>
+        
+        <div class="input-group">
+            <label for="accountCount">Number of Accounts to Create</label>
+            <input type="number" id="accountCount" min="1" max="100" value="10">
+        </div>
+        
+        <div class="input-group">
+            <label for="gender">Gender</label>
+            <select id="gender">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="random">Random</option>
+            </select>
+        </div>
+        
+        <div class="input-group">
+            <label for="birthYear">Birth Year Range</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="number" id="minYear" min="1995" max="2007" value="1995" placeholder="Min Year">
+                <input type="number" id="maxYear" min="1995" max="2007" value="2007" placeholder="Max Year">
+            </div>
+        </div>
+        
+        <div class="captcha-container" id="captchaContainer">
+            <label>Captcha Solution</label>
+            <input type="text" id="captchaSolution" placeholder="Enter captcha solution">
+            <button id="solveCaptcha">Solve Captcha</button>
+        </div>
+        
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        
+        <div class="button-group">
+            <button id="createBtn">Create Accounts</button>
+            <button id="downloadBtn" class="download-btn">Download as .txt</button>
+        </div>
+        
+        <div class="results" id="results">
+            <p>Created accounts will appear here...</p>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">
+        <span id="notificationText"></span>
+    </div>
+    
+    <script>
+        const usernamePrefix = document.getElementById('usernamePrefix');
+        const accountCount = document.getElementById('accountCount');
+        const genderSelect = document.getElementById('gender');
+        const minYear = document.getElementById('minYear');
+        const maxYear = document.getElementById('maxYear');
+        const createBtn = document.getElementById('createBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const results = document.getElementById('results');
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notificationText');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const captchaContainer = document.getElementById('captchaContainer');
+        const captchaSolution = document.getElementById('captchaSolution');
+        const solveCaptchaBtn = document.getElementById('solveCaptcha');
+        
+        let createdAccounts = [];
+        let currentAccountIndex = 0;
+        let captchaToken = null;
+        
+        function showNotification(message, isSuccess = true) {
+            notificationText.textContent = message;
+            notification.style.background = isSuccess ? '#4caf50' : '#f44336';
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        function generateRandomString(length) {
+            const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+        
+        function generateRandomPassword() {
+            const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const lowercase = 'abcdefghijklmnopqrstuvwxyz';
+            const numbers = '0123456789';
+            const special = '!@#\$%^&*';
+            
+            let password = '';
+            password += uppercase.charAt(Math.floor(Math.random() * uppercase.length));
+            password += lowercase.charAt(Math.floor(Math.random() * lowercase.length));
+            password += numbers.charAt(Math.floor(Math.random() * numbers.length));
+            password += special.charAt(Math.floor(Math.random() * special.length));
+            
+            for (let i = 4; i < 12; i++) {
+                const allChars = uppercase + lowercase + numbers + special;
+                password += allChars.charAt(Math.floor(Math.random() * allChars.length));
+            }
+            
+            return password.split('').sort(() => Math.random() - 0.5).join('');
+        }
+        
+        function generateRandomDate() {
+            const min = parseInt(minYear.value
